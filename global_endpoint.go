@@ -53,7 +53,7 @@ func GetOBSLockFactoryByEndpoint(ctx context.Context, config *EndpointConfig) (*
 		options := obs_storage.NewOBSStorageOptions().
 			SetConnectionManager(cm).
 			SetBucketName(config.Bucket).
-			SetTimeProvider(&obs_storage.LocalTimeProvider{})
+			SetTimeProvider(currentTimeProvider())
 		storage, err := newOBSStorage(ctx, options)
 		if err != nil {
 			return nil, err

@@ -2,6 +2,7 @@ package obs_locks
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/minio/minio-go/v7"
 	obs_storage "github.com/storage-lock/go-obs-storage"
@@ -39,12 +40,15 @@ func NewOBSLockByClientWithOptions(ctx context.Context, client *minio.Client, bu
 
 // GetOBSLockFactoryByClient 获取基于 OBS 客户端的锁工厂（单例模式）
 func GetOBSLockFactoryByClient(ctx context.Context, client *minio.Client, bucketName string) (*storage_lock_factory.StorageLockFactory[*minio.Client], error) {
+	if client == nil {
+		return nil, fmt.Errorf("client can not nil")
+	}
 	return obsClientBeanFactory.GetOrInit(ctx, client, func(ctx context.Context) (*storage_lock_factory.StorageLockFactory[*minio.Client], error) {
 		cm := obs_storage.NewOBSConnectionManagerFromClient(client)
 		options := obs_storage.NewOBSStorageOptions().
 			SetConnectionManager(cm).
 			SetBucketName(bucketName).
-			SetTimeProvider(&obs_storage.LocalTimeProvider{})
+			SetTimeProvider(currentTimeProvider())
 		storage, err := newOBSStorage(ctx, options)
 		if err != nil {
 			return nil, err

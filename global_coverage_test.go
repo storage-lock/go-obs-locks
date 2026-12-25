@@ -145,13 +145,10 @@ func TestOBSLock_StorageError(t *testing.T) {
 	ctx := context.Background()
 
 	// 独立 client 避免命中成功用例的缓存（bean factory 按指针缓存）
-	errClient, err := minio.New("127.0.0.1:9999", &minio.Options{
-		Creds:  credentials.NewStaticV4("boom", "boom", ""),
-		Secure: false,
-	})
-	assert.Nil(t, err)
+	// 构造桩永远返回错误、不会联网，用未初始化的 client 字面量即可避免一次真实探测。
+	errClient := &minio.Client{}
 
-	_, err = GetOBSLockFactoryByClient(ctx, errClient, "boom-bucket")
+	_, err := GetOBSLockFactoryByClient(ctx, errClient, "boom-bucket")
 	assert.NotNil(t, err)
 	_, err = NewOBSLockByClient(ctx, errClient, "boom-bucket", "x")
 	assert.NotNil(t, err)
